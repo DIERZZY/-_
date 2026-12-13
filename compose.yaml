@@ -1,0 +1,123 @@
+name: poputi
+
+x-api-environment: &api-environment
+  APP_NAME: По пути
+  APP_ENV: ${APP_ENV:-local}
+  APP_KEY: ${APP_KEY:?Set APP_KEY in the root environment file}
+  APP_URL: ${APP_URL:-http://localhost:8080}
+  APP_DEBUG: "false"
+  APP_LOCALE: ru
+  LOG_CHANNEL: stderr
+  DB_CONNECTION: pgsql
+  DB_HOST: db
+  DB_PORT: 5432
+  DB_DATABASE: poputi
+  DB_USERNAME: poputi
+  DB_PASSWORD: ${DB_PASSWORD:?Set a local database password}
+  CACHE_STORE: database
+  SESSION_DRIVER: database
+  SESSION_COOKIE: poputi_session
+  SESSION_ENCRYPT: "true"
+  SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+  QUEUE_CONNECTION: database
+  HASH_DRIVER: argon2id
+  ROUTER_URL: http://router:5000
+  RIDES_MAP_FILE: /maps/region.pmtiles
+  YOO_KASSA_ENABLED: ${YOO_KASSA_ENABLED:-false}
+  YOO_KASSA_SHOP_ID: ${YOO_KASSA_SHOP_ID:-}
+  YOO_KASSA_SECRET_KEY: ${YOO_KASSA_SECRET_KEY:-}
+  YOO_KASSA_TEST: ${YOO_KASSA_TEST:-true}
+  YOO_KASSA_PLATFORM_FEE_BPS: ${YOO_KASSA_PLATFORM_FEE_BPS:-0}
+  MAIL_MAILER: ${MAIL_MAILER:-smtp}
+  MAIL_HOST: ${MAIL_HOST:-mail}
+  MAIL_PORT: ${MAIL_PORT:-1025}
+  MAIL_SCHEME: ${MAIL_SCHEME:-smtp}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@example.test}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Po Puti}
+
+x-api: &api
+  image: poputi-api:local
+  build:
+    context: .
+    dockerfile: infra/api.Dockerfile
+  environment: *api-environment
+  init: true
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:18.7-bookworm
+    environment:
+      POSTGRES_DB: poputi
+      POSTGRES_USER: poputi
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set a local database password}
+      TZ: UTC
+    volumes: [postgres-data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U poputi -d poputi"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  router:
+    image: ${ROUTER_IMAGE:-ghcr.io/project-osrm/osrm-backend:v26.10.0-debian}
+    entrypoint: ["osrm-routed"]
+    command: ["--algorithm", "mld", "--mmap=1", "--threads", "4", "/maps/${ROUTER_GRAPH:-ural}.osrm"]
+    volumes: ["${GEO_DATA_PATH:-./infra/geodata}:/maps:ro"]
+    restart: unless-stopped
+
+  api:
+    <<: *api
+    volumes: ["${GEO_DATA_PATH:-./infra/geodata}:/maps:ro"]
+
+  queue:
+    <<: *api
+    command: ["php", "artisan", "queue:work", "database", "--sleep=2", "--tries=4", "--timeout=40"]
+
+  schedule:
+    <<: *api
+    command: ["php", "artisan", "schedule:work"]
+
+  web:
+    image: poputi-web:local
+    build:
+      context: .
+      dockerfile: infra/web.Dockerfile
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+    init: true
+    restart: unless-stopped
+
+  gateway:
+    image: caddy:2.11.9-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://:8080}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./apps/api/public:/var/www/html/public:ro
+      - "${GEO_DATA_PATH:-./infra/geodata}:/maps:ro"
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [api, web]
+    restart: unless-stopped
+
+  mail:
+    image: axllent/mailpit:v1.35.0
+    profiles: [mail]
+    ports:
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:

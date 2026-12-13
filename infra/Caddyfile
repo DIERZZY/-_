@@ -1,0 +1,33 @@
+{
+    admin off
+}
+
+{$SITE_ADDRESS:http://:8080} {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy strict-origin-when-cross-origin
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    }
+
+    handle /maps/* {
+        root * /
+        @mapfile path /maps/region.pmtiles
+        header @mapfile Content-Type application/vnd.pmtiles
+        header @mapfile Cache-Control "public, max-age=3600"
+        @invalid not path /maps/region.pmtiles
+        respond @invalid 404
+        file_server
+    }
+
+    @backend path /api/* /sanctum/* /up
+    handle @backend {
+        root * /var/www/html/public
+        php_fastcgi api:9000
+    }
+    handle {
+        reverse_proxy web:3000
+    }
+}

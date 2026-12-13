@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.runtime/
+node_modules/
+vendor/
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.phpunit.cache/
+.phpunit.result.cache
+*.log
+infra/geodata/*
+!infra/geodata/.gitkeep

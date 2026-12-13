@@ -1,0 +1,3378 @@
+openapi: "3.1.1"
+info:
+  title: "По пути API"
+  version: "1.0.0"
+  description: "Цены хранятся в целых копейках, расстояния в метрах, время в ISO 8601. Перед первым изменяющим запросом браузер получает cookie CSRF и передаёт её значение в X-XSRF-TOKEN. Управление командой модерации доступно администратору."
+servers:
+  -
+    url: "/api/v1"
+paths:
+  "/sanctum/csrf-cookie":
+    get:
+      tags:
+        - "Аккаунт"
+      summary: "Установить cookie CSRF"
+      responses:
+        "204":
+          description: "Успешно"
+      servers:
+        -
+          url: "/"
+  "/auth/register":
+    post:
+      tags:
+        - "Аккаунт"
+      summary: "Регистрация и письмо для подтверждения"
+      responses:
+        "201":
+          description: "Результат операции"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                name:
+                  type: "string"
+                email:
+                  type: "string"
+                password:
+                  type: "string"
+                password_confirmation:
+                  type: "string"
+                accepted_terms:
+                  type: "boolean"
+              required:
+                - "name"
+                - "email"
+                - "password"
+                - "password_confirmation"
+                - "accepted_terms"
+  "/auth/login":
+    post:
+      tags:
+        - "Аккаунт"
+      summary: "Вход по электронной почте и паролю"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                required:
+                  - "message"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                email:
+                  type: "string"
+                password:
+                  type: "string"
+              required:
+                - "email"
+                - "password"
+  "/auth/logout":
+    post:
+      tags:
+        - "Аккаунт"
+      summary: "Выход из аккаунта"
+      responses:
+        "204":
+          description: "Успешно"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+  "/auth/forgot-password":
+    post:
+      tags:
+        - "Аккаунт"
+      summary: "Запросить ссылку для смены пароля"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                required:
+                  - "message"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                email:
+                  type: "string"
+              required:
+                - "email"
+  "/auth/reset-password":
+    post:
+      tags:
+        - "Аккаунт"
+      summary: "Установить новый пароль"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                required:
+                  - "message"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                email:
+                  type: "string"
+                token:
+                  type: "string"
+                password:
+                  type: "string"
+                password_confirmation:
+                  type: "string"
+              required:
+                - "email"
+                - "token"
+                - "password"
+                - "password_confirmation"
+  "/auth/email/verify/{id}/{hash}":
+    get:
+      tags:
+        - "Аккаунт"
+      summary: "Открыть подписанную ссылку подтверждения"
+      responses:
+        "302":
+          description: "Переход в личный кабинет"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+        -
+          name: "hash"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+        -
+          name: "expires"
+          in: "query"
+          schema:
+            type: "integer"
+        -
+          name: "signature"
+          in: "query"
+          schema:
+            type: "string"
+  "/auth/email/verification-notification":
+    post:
+      tags:
+        - "Аккаунт"
+      summary: "Отправить письмо подтверждения повторно"
+      responses:
+        "202":
+          description: "Результат операции"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+  "/auth/user/confirm-password":
+    post:
+      tags:
+        - "Аккаунт"
+      summary: "Подтвердить текущий пароль"
+      responses:
+        "201":
+          description: "Результат операции"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                password:
+                  type: "string"
+              required:
+                - "password"
+  "/auth/me":
+    get:
+      tags:
+        - "Аккаунт"
+      summary: "Текущий аккаунт"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/User"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+    patch:
+      tags:
+        - "Аккаунт"
+      summary: "Изменить отображаемое имя"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/User"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                name:
+                  type: "string"
+              required:
+                - "name"
+  "/me/export":
+    get:
+      tags:
+        - "Аккаунт"
+      summary: "Выгрузить данные аккаунта"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                additionalProperties: true
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+  "/me/deletion-request":
+    post:
+      tags:
+        - "Аккаунт"
+      summary: "Запросить удаление аккаунта"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                required:
+                  - "message"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                password:
+                  type: "string"
+              required:
+                - "password"
+  "/places":
+    get:
+      tags:
+        - "Поездки"
+      summary: "Подсказки населённых пунктов"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      "$ref": "#/components/schemas/Place"
+                required:
+                  - "data"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      parameters:
+        -
+          name: "q"
+          in: "query"
+          schema:
+            type: "string"
+        -
+          name: "id"
+          in: "query"
+          schema:
+            type: "integer"
+  "/trips":
+    get:
+      tags:
+        - "Поездки"
+      summary: "Найти поездки с местами на указанном участке"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      "$ref": "#/components/schemas/Trip"
+                  meta:
+                    type: "object"
+                    properties:
+                      current_page:
+                        type: "integer"
+                      last_page:
+                        type: "integer"
+                      total:
+                        type: "integer"
+                    required:
+                      - "current_page"
+                      - "last_page"
+                      - "total"
+                required:
+                  - "data"
+                  - "meta"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      description: "Дата относится к часовому поясу остановки посадки. Поиск совпадает с опубликованными остановками в порядке движения."
+      parameters:
+        -
+          name: "from_id"
+          in: "query"
+          schema:
+            type: "integer"
+        -
+          name: "to_id"
+          in: "query"
+          schema:
+            type: "integer"
+        -
+          name: "date"
+          in: "query"
+          schema:
+            type: "string"
+            format: "date"
+        -
+          name: "seats"
+          in: "query"
+          schema:
+            type: "integer"
+        -
+          name: "page"
+          in: "query"
+          schema:
+            type: "integer"
+        -
+          name: "limit"
+          in: "query"
+          schema:
+            type: "integer"
+        -
+          name: "sort"
+          in: "query"
+          schema:
+            type: "string"
+            enum:
+              - "time"
+              - "price"
+    post:
+      tags:
+        - "Поездки"
+      summary: "Сохранить новый черновик"
+      responses:
+        "201":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/Trip"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                vehicle_id:
+                  type: "integer"
+                vehicle:
+                  "$ref": "#/components/schemas/VehicleInput"
+                offered_seats:
+                  type: "integer"
+                  minimum: 1
+                  maximum: 8
+                departure_local:
+                  type: "string"
+                  example: "2026-12-14T09:00"
+                notes:
+                  anyOf:
+                    -
+                      type: "string"
+                    -
+                      type: "null"
+                revision:
+                  type: "integer"
+                stops:
+                  type: "array"
+                  items:
+                    type: "object"
+                    properties:
+                      place_id:
+                        type: "integer"
+                      meeting_point:
+                        type: "string"
+                      lat:
+                        type: "number"
+                      lng:
+                        type: "number"
+                    required:
+                      - "place_id"
+                      - "meeting_point"
+                      - "lat"
+                      - "lng"
+                  minItems: 2
+                  maxItems: 7
+              oneOf:
+                - required: ["vehicle_id"]
+                - required: ["vehicle"]
+              required:
+                - "offered_seats"
+                - "departure_local"
+                - "stops"
+  "/trips/{trip}":
+    get:
+      tags:
+        - "Поездки"
+      summary: "Получить карточку поездки или свой черновик"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/Trip"
+                required:
+                  - "data"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      parameters:
+        -
+          name: "trip"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+        -
+          name: "from_stop_id"
+          in: "query"
+          schema:
+            type: "integer"
+        -
+          name: "to_stop_id"
+          in: "query"
+          schema:
+            type: "integer"
+    patch:
+      tags:
+        - "Поездки"
+      summary: "Изменить черновик с указанной ревизией"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/Trip"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Операция конфликтует с текущим состоянием"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "trip"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                vehicle_id:
+                  type: "integer"
+                vehicle:
+                  "$ref": "#/components/schemas/VehicleInput"
+                offered_seats:
+                  type: "integer"
+                  minimum: 1
+                  maximum: 8
+                departure_local:
+                  type: "string"
+                  example: "2026-12-14T09:00"
+                notes:
+                  anyOf:
+                    -
+                      type: "string"
+                    -
+                      type: "null"
+                revision:
+                  type: "integer"
+                stops:
+                  type: "array"
+                  items:
+                    type: "object"
+                    properties:
+                      place_id:
+                        type: "integer"
+                      meeting_point:
+                        type: "string"
+                      lat:
+                        type: "number"
+                      lng:
+                        type: "number"
+                    required:
+                      - "place_id"
+                      - "meeting_point"
+                      - "lat"
+                      - "lng"
+                  minItems: 2
+                  maxItems: 7
+              oneOf:
+                - required: ["vehicle_id"]
+                - required: ["vehicle"]
+              required:
+                - "offered_seats"
+                - "departure_local"
+                - "stops"
+                - "revision"
+  "/trips/{trip}/quote":
+    post:
+      tags:
+        - "Поездки"
+      summary: "Рассчитать маршрут, время и стоимость"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/Trip"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Операция конфликтует с текущим состоянием"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "503":
+          description: "Сервис или маршрутизатор временно недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "trip"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+  "/trips/{trip}/publish":
+    post:
+      tags:
+        - "Поездки"
+      summary: "Опубликовать рассчитанный маршрут"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/Trip"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Операция конфликтует с текущим состоянием"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "503":
+          description: "Сервис или маршрутизатор временно недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "trip"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                route_version:
+                  type: "string"
+                  format: "uuid"
+              required:
+                - "route_version"
+  "/trips/{trip}/copy":
+    post:
+      tags:
+        - "Поездки"
+      summary: "Создать черновик из поездки водителя"
+      responses:
+        "201":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/Trip"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "trip"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+  "/trips/{trip}/transition":
+    post:
+      tags:
+        - "Поездки"
+      summary: "Изменить состояние поездки"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/Trip"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Операция конфликтует с текущим состоянием"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "trip"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                action:
+                  type: "string"
+                  enum:
+                    - "start"
+                    - "finish"
+                    - "cancel"
+                    - "abort"
+                reason:
+                  type: "string"
+              required:
+                - "action"
+  "/me/trips":
+    get:
+      tags:
+        - "Поездки"
+      summary: "Поездки текущего водителя"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      "$ref": "#/components/schemas/Trip"
+                  meta:
+                    type: "object"
+                    properties:
+                      current_page:
+                        type: "integer"
+                      last_page:
+                        type: "integer"
+                      total:
+                        type: "integer"
+                    required:
+                      - "current_page"
+                      - "last_page"
+                      - "total"
+                required:
+                  - "data"
+                  - "meta"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "page"
+          in: "query"
+          schema:
+            type: "integer"
+  "/vehicles":
+    get:
+      tags:
+        - "Автомобили"
+      summary: "Автомобили текущего пользователя"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      "$ref": "#/components/schemas/Vehicle"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+    post:
+      tags:
+        - "Автомобили"
+      summary: "Добавить автомобиль"
+      responses:
+        "201":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/Vehicle"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                make:
+                  type: "string"
+                model:
+                  type: "string"
+                color:
+                  type: "string"
+                seats:
+                  type: "integer"
+                  minimum: 1
+                  maximum: 8
+                fuel_type:
+                  type: "string"
+                  enum:
+                    - "petrol"
+                    - "diesel"
+                consumption_ml:
+                  type: "integer"
+                  minimum: 2000
+                  maximum: 80000
+              required:
+                - "make"
+                - "model"
+                - "color"
+                - "seats"
+                - "fuel_type"
+                - "consumption_ml"
+  "/vehicles/{vehicle}":
+    patch:
+      tags:
+        - "Автомобили"
+      summary: "Изменить автомобиль"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/Vehicle"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Операция конфликтует с текущим состоянием"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "vehicle"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                make:
+                  type: "string"
+                model:
+                  type: "string"
+                color:
+                  type: "string"
+                seats:
+                  type: "integer"
+                  minimum: 1
+                  maximum: 8
+                fuel_type:
+                  type: "string"
+                  enum:
+                    - "petrol"
+                    - "diesel"
+                consumption_ml:
+                  type: "integer"
+                  minimum: 2000
+                  maximum: 80000
+              required:
+                - "make"
+                - "model"
+                - "color"
+                - "seats"
+                - "fuel_type"
+                - "consumption_ml"
+    delete:
+      tags:
+        - "Автомобили"
+      summary: "Архивировать автомобиль"
+      responses:
+        "204":
+          description: "Успешно"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Операция конфликтует с текущим состоянием"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "vehicle"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+  "/trips/{trip}/bookings":
+    post:
+      tags:
+        - "Бронирование"
+      summary: "Отправить заявку на места"
+      responses:
+        "201":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/Booking"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Операция конфликтует с текущим состоянием"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      description: "Сумма в копейках, валюта RUB. При идентичном повторе сервер возвращает ту же заявку."
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "trip"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+        -
+          name: "Idempotency-Key"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+            minLength: 8
+            maxLength: 80
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                from_stop_id:
+                  type: "integer"
+                to_stop_id:
+                  type: "integer"
+                seats:
+                  type: "integer"
+                amount_minor:
+                  type: "integer"
+                route_version:
+                  type: "string"
+                  format: "uuid"
+              required:
+                - "from_stop_id"
+                - "to_stop_id"
+                - "seats"
+                - "amount_minor"
+                - "route_version"
+  "/bookings/{booking}":
+    get:
+      tags:
+        - "Бронирование"
+      summary: "Открыть заявку от имени участника"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/Booking"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "booking"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+  "/me/bookings":
+    get:
+      tags:
+        - "Бронирование"
+      summary: "Мои заявки или входящие заявки водителя"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      "$ref": "#/components/schemas/Booking"
+                  meta:
+                    type: "object"
+                    properties:
+                      current_page:
+                        type: "integer"
+                      last_page:
+                        type: "integer"
+                      total:
+                        type: "integer"
+                    required:
+                      - "current_page"
+                      - "last_page"
+                      - "total"
+                required:
+                  - "data"
+                  - "meta"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "role"
+          in: "query"
+          schema:
+            type: "string"
+            enum:
+              - "passenger"
+              - "driver"
+        -
+          name: "trip_id"
+          in: "query"
+          schema:
+            type: "integer"
+        -
+          name: "page"
+          in: "query"
+          schema:
+            type: "integer"
+  "/me/payout-details":
+    get:
+      tags: ["Оплата"]
+      summary: "Получить маску кошелька и условия выплат"
+      security: [{session: []}]
+      responses:
+        "200":
+          "$ref": "#/components/responses/PayoutDetailsResponse"
+        "401": {description: "Требуется вход"}
+        "403": {description: "Требуется подтверждение адреса"}
+    patch:
+      tags: ["Оплата"]
+      summary: "Сохранить или отключить кошелёк ЮMoney"
+      security: [{session: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                wallet: {type: [string, "null"], pattern: "^[0-9]{11,20}$"}
+                password: {type: string, format: password}
+              required: [wallet, password]
+      responses:
+        "200":
+          "$ref": "#/components/responses/PayoutDetailsResponse"
+        "422": {description: "Проверьте номер кошелька и текущий пароль"}
+        "429": {description: "Превышен лимит запросов"}
+  "/bookings/{booking}/payment":
+    parameters:
+      - "$ref": "#/components/parameters/BookingId"
+    post:
+      tags: ["Оплата"]
+      summary: "Начать или продолжить онлайн-оплату"
+      security: [{session: []}]
+      responses:
+        "200":
+          "$ref": "#/components/responses/BookingPaymentResponse"
+        "403": {description: "Оплата выполняется пассажиром"}
+        "404": {description: "Бронь недоступна"}
+        "409": {description: "Оплата недоступна в текущем состоянии заявки"}
+        "503": {description: "ЮKassa временно недоступна"}
+  "/bookings/{booking}/payment/refresh":
+    parameters:
+      - "$ref": "#/components/parameters/BookingId"
+    post:
+      tags: ["Оплата"]
+      summary: "Сверить статус оплаты с ЮKassa"
+      security: [{session: []}]
+      responses:
+        "200":
+          "$ref": "#/components/responses/BookingPaymentResponse"
+        "404": {description: "Бронь или платёж недоступны"}
+        "503": {description: "ЮKassa временно недоступна"}
+  "/bookings/{booking}/payment/retry-payout":
+    parameters:
+      - "$ref": "#/components/parameters/BookingId"
+    post:
+      tags: ["Оплата"]
+      summary: "Повторить выплату после подтверждённого отказа"
+      security: [{session: []}]
+      responses:
+        "200":
+          "$ref": "#/components/responses/BookingPaymentResponse"
+        "403": {description: "Повтор выплаты доступен водителю"}
+        "409": {description: "Выплата недоступна в текущем состоянии сделки"}
+  "/webhooks/yookassa":
+    post:
+      tags: ["Оплата"]
+      summary: "Получить уведомление ЮKassa о платеже или расчёте"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type: {const: notification}
+                event: {type: string}
+                object: {type: object, additionalProperties: true}
+              required: [type, event, object]
+      responses:
+        "200": {description: "Уведомление обработано"}
+        "503": {description: "Требуется повторная доставка"}
+  "/bookings/{booking}/transition":
+    post:
+      tags:
+        - "Бронирование"
+      summary: "Изменить состояние заявки"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/Booking"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Операция конфликтует с текущим состоянием"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "booking"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                action:
+                  type: "string"
+                  enum:
+                    - "confirm"
+                    - "reject"
+                    - "cancel"
+                    - "board"
+                    - "arrive"
+                    - "no_show"
+              required:
+                - "action"
+  "/bookings/{booking}/messages":
+    get:
+      tags:
+        - "Бронирование"
+      summary: "Читать переписку своей заявки"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      "$ref": "#/components/schemas/Message"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "booking"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+    post:
+      tags:
+        - "Бронирование"
+      summary: "Отправить сообщение участнику"
+      responses:
+        "201":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                required:
+                  - "message"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Операция конфликтует с текущим состоянием"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "booking"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                body:
+                  type: "string"
+              required:
+                - "body"
+  "/bookings/{booking}/reviews":
+    post:
+      tags:
+        - "Бронирование"
+      summary: "Оставить отзыв после прибытия"
+      responses:
+        "201":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                required:
+                  - "message"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Операция конфликтует с текущим состоянием"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "booking"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                rating:
+                  type: "integer"
+                  minimum: 1
+                  maximum: 5
+                body:
+                  type: "string"
+              required:
+                - "rating"
+                - "body"
+  "/drivers/{driver}/reviews":
+    get:
+      tags:
+        - "Бронирование"
+      summary: "Публичные отзывы о пользователе"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      "$ref": "#/components/schemas/Review"
+                required:
+                  - "data"
+      parameters:
+        -
+          name: "driver"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+  "/me/notices":
+    get:
+      tags:
+        - "Бронирование"
+      summary: "Уведомления аккаунта"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      "$ref": "#/components/schemas/Notice"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+  "/me/notices/{notice}/read":
+    post:
+      tags:
+        - "Бронирование"
+      summary: "Пометить уведомление прочитанным"
+      responses:
+        "204":
+          description: "Успешно"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "notice"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+  "/reports":
+    post:
+      tags:
+        - "Модерация"
+      summary: "Подать жалобу"
+      responses:
+        "201":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "object"
+                    properties:
+                      id:
+                        type: "integer"
+                    required:
+                      - "id"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Операция конфликтует с текущим состоянием"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                target_type:
+                  type: "string"
+                  enum:
+                    - "trip"
+                    - "booking"
+                    - "review"
+                target_id:
+                  type: "integer"
+                body:
+                  type: "string"
+              required:
+                - "target_type"
+                - "target_id"
+                - "body"
+  "/moderation/reports":
+    get:
+      tags:
+        - "Модерация"
+      summary: "Очередь жалоб и запросов"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      "$ref": "#/components/schemas/Report"
+                  meta:
+                    type: "object"
+                    properties:
+                      current_page:
+                        type: "integer"
+                      last_page:
+                        type: "integer"
+                      total:
+                        type: "integer"
+                    required:
+                      - "current_page"
+                      - "last_page"
+                      - "total"
+                required:
+                  - "data"
+                  - "meta"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "page"
+          in: "query"
+          schema:
+            type: "integer"
+  "/moderation/reports/{report}":
+    get:
+      tags:
+        - "Модерация"
+      summary: "Материалы жалобы с записью в журнал"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "object"
+                    properties:
+                      booking:
+                        anyOf:
+                          -
+                            "$ref": "#/components/schemas/Booking"
+                          -
+                            type: "null"
+                      messages:
+                        type: "array"
+                        items:
+                          type: "object"
+                          properties:
+                            body:
+                              type: "string"
+                            created_at:
+                              type: "string"
+                              format: "date-time"
+                          required:
+                            - "body"
+                            - "created_at"
+                    required:
+                      - "booking"
+                      - "messages"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "report"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+  "/moderation/reports/{report}/resolve":
+    post:
+      tags:
+        - "Модерация"
+      summary: "Записать решение модератора"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                required:
+                  - "message"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: "Ресурс недоступен"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "409":
+          description: "Операция конфликтует с текущим состоянием"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      parameters:
+        -
+          name: "report"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                action:
+                  type: "string"
+                  enum:
+                    - "resolve"
+                    - "dismiss"
+                    - "hide_trip"
+                    - "hide_review"
+                    - "suspend_account"
+                    - "erase_account"
+                reason:
+                  type: "string"
+              required:
+                - "action"
+                - "reason"
+  "/moderation/fuel-rates":
+    get:
+      tags:
+        - "Модерация"
+      summary: "Справочник цен топлива"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      "$ref": "#/components/schemas/FuelRate"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+    post:
+      tags:
+        - "Модерация"
+      summary: "Добавить версию цены топлива"
+      responses:
+        "201":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    "$ref": "#/components/schemas/FuelRate"
+                required:
+                  - "data"
+        "401":
+          description: "Требуется вход"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: "Требуется подтверждение почты, доступ к ресурсу или права модератора"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "419":
+          description: "Сессия или CSRF-токен истекли"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "422":
+          description: "Некорректные данные"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "429":
+          description: "Слишком много запросов"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+      security:
+        -
+          session: []
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                fuel_type:
+                  type: "string"
+                  enum:
+                    - "petrol"
+                    - "diesel"
+                price_minor:
+                  type: "integer"
+                source:
+                  type: "string"
+                effective_at:
+                  type: "string"
+                  format: "date-time"
+              required:
+                - "fuel_type"
+                - "price_minor"
+                - "source"
+  "/moderation/accounts":
+    get:
+      tags: ["Модерация"]
+      summary: "Получить список команды модерации"
+      security: [{session: []}]
+      responses:
+        "200":
+          description: "Администраторы и модераторы"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: {"$ref": "#/components/schemas/ModeratorAccount"}
+        "401": {"$ref": "#/components/responses/AuthenticationRequired"}
+        "403": {"$ref": "#/components/responses/AdministratorRequired"}
+    post:
+      tags: ["Модерация"]
+      summary: "Создать аккаунт модератора и поставить приглашение в очередь"
+      security: [{session: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email]
+              properties:
+                name: {type: string, minLength: 2, maxLength: 80}
+                email: {type: string, format: email, maxLength: 200}
+      responses:
+        "201":
+          description: "Аккаунт создан и ожидает подтверждения почты"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {"$ref": "#/components/schemas/ModeratorAccount"}
+        "401": {"$ref": "#/components/responses/AuthenticationRequired"}
+        "403": {"$ref": "#/components/responses/AdministratorRequired"}
+        "419": {description: "Сессия или CSRF-токен истекли"}
+        "422":
+          description: "Некорректные данные или аккаунт с таким адресом уже существует"
+          content:
+            application/json:
+              schema: {"$ref": "#/components/schemas/Error"}
+        "429": {description: "Слишком много запросов"}
+  "/moderation/accounts/{moderator}/resend":
+    post:
+      tags: ["Модерация"]
+      summary: "Повторно поставить приглашение модератора в очередь"
+      security: [{session: []}]
+      parameters:
+        - in: path
+          name: moderator
+          required: true
+          schema: {type: integer, minimum: 1}
+      responses:
+        "202":
+          description: "Приглашение поставлено в очередь"
+          content:
+            application/json:
+              schema: {type: object, required: [message], properties: {message: {type: string}}}
+        "401": {"$ref": "#/components/responses/AuthenticationRequired"}
+        "403": {"$ref": "#/components/responses/AdministratorRequired"}
+        "404": {description: "Аккаунт модератора не найден"}
+        "409": {description: "Аккаунт уже активирован или ограничен"}
+        "419": {description: "Сессия или CSRF-токен истекли"}
+        "429": {description: "Слишком много запросов"}
+  "/health/ready":
+    get:
+      tags:
+        - "Эксплуатация"
+      summary: "Доступность приложения и PostgreSQL"
+      responses:
+        "200":
+          description: "Результат операции"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  status:
+                    type: "string"
+                    enum:
+                      - "ok"
+                required:
+                  - "status"
+components:
+  parameters:
+    BookingId:
+      name: booking
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+  responses:
+    AuthenticationRequired:
+      description: "Войдите в аккаунт"
+      content:
+        application/json:
+          schema: {"$ref": "#/components/schemas/Error"}
+    AdministratorRequired:
+      description: "Требуется активный аккаунт администратора с подтверждённой почтой"
+      content:
+        application/json:
+          schema: {"$ref": "#/components/schemas/Error"}
+    BookingPaymentResponse:
+      description: "Бронь с актуальным статусом онлайн-оплаты"
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data: {"$ref": "#/components/schemas/Booking"}
+            required: [data]
+    PayoutDetailsResponse:
+      description: "Состояние настроек выплат"
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data: {"$ref": "#/components/schemas/PayoutDetails"}
+            required: [data]
+  securitySchemes:
+    session:
+      type: "apiKey"
+      in: "cookie"
+      name: "poputi_session"
+  schemas:
+    Error:
+      type: "object"
+      properties:
+        message:
+          type: "string"
+        errors:
+          type: "object"
+          additionalProperties:
+            type: "array"
+            items:
+              type: "string"
+      required:
+        - "message"
+    Person:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        name:
+          type: "string"
+      required:
+        - "id"
+        - "name"
+    User:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        name:
+          type: "string"
+        email:
+          type: "string"
+          format: "email"
+        email_verified:
+          type: "boolean"
+        is_driver:
+          type: "boolean"
+        is_moderator:
+          type: "boolean"
+        is_admin:
+          type: "boolean"
+        deletion_requested:
+          type: "boolean"
+      required:
+        - "id"
+        - "name"
+        - "email"
+        - "email_verified"
+        - "is_driver"
+        - "is_moderator"
+        - "is_admin"
+        - "deletion_requested"
+    ModeratorAccount:
+      type: object
+      required: [id, name, email, is_admin, status]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        email: {type: string, format: email}
+        is_admin: {type: boolean}
+        status: {type: string, enum: [invited, active, suspended]}
+    Place:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        name:
+          type: "string"
+        region:
+          type: "string"
+        timezone:
+          type: "string"
+        lat:
+          type: "number"
+        lng:
+          type: "number"
+      required:
+        - "id"
+        - "name"
+        - "region"
+        - "timezone"
+        - "lat"
+        - "lng"
+    VehicleInput:
+      type: object
+      additionalProperties: false
+      properties:
+        make: {type: string, minLength: 1, maxLength: 60}
+        model: {type: string, minLength: 1, maxLength: 60}
+        color: {type: string, minLength: 1, maxLength: 40}
+        seats: {type: integer, minimum: 1, maximum: 8}
+        fuel_type: {type: string, enum: [petrol, diesel]}
+        consumption_ml: {type: integer, minimum: 2000, maximum: 80000}
+      required: [make, model, color, seats, fuel_type, consumption_ml]
+    Vehicle:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        make:
+          type: "string"
+        model:
+          type: "string"
+        color:
+          type: "string"
+        seats:
+          type: "integer"
+        fuel_type:
+          type: "string"
+          enum:
+            - "petrol"
+            - "diesel"
+        consumption_ml:
+          type: "integer"
+      required:
+        - "id"
+        - "make"
+        - "model"
+        - "color"
+        - "seats"
+        - "fuel_type"
+        - "consumption_ml"
+    Stop:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        position:
+          type: "integer"
+        place:
+          "$ref": "#/components/schemas/Place"
+        planned_at:
+          anyOf:
+            -
+              type: "string"
+              format: "date-time"
+            -
+              type: "null"
+        meeting_point:
+          type: "string"
+        lat:
+          type: "number"
+        lng:
+          type: "number"
+      required:
+        - "id"
+        - "position"
+        - "place"
+        - "planned_at"
+    Coordinates:
+      type: "array"
+      prefixItems:
+        -
+          type: "number"
+        -
+          type: "number"
+      items: false
+      minItems: 2
+      maxItems: 2
+    TripStatus:
+      type: "string"
+      enum:
+        - "draft"
+        - "published"
+        - "in_progress"
+        - "completed"
+        - "cancelled"
+        - "interrupted"
+    BookingStatus:
+      type: "string"
+      enum:
+        - "requested"
+        - "confirmed"
+        - "rejected"
+        - "expired"
+        - "cancelled"
+        - "boarded"
+        - "completed"
+        - "no_show"
+        - "interrupted"
+    Trip:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        status:
+          "$ref": "#/components/schemas/TripStatus"
+        driver:
+          type: "object"
+          properties:
+            id:
+              type: "integer"
+            name:
+              type: "string"
+            rating:
+              anyOf:
+                -
+                  type: "number"
+                -
+                  type: "null"
+            reviews_count:
+              type: "integer"
+          required:
+            - "id"
+            - "name"
+            - "rating"
+            - "reviews_count"
+        vehicle:
+          type: "object"
+          properties:
+            id:
+              type: "integer"
+            make:
+              type: "string"
+            model:
+              type: "string"
+            color:
+              type: "string"
+          required:
+            - "id"
+            - "make"
+            - "model"
+            - "color"
+        offered_seats:
+          type: "integer"
+        notes:
+          type: "string"
+        stops:
+          type: "array"
+          items:
+            "$ref": "#/components/schemas/Stop"
+        segment:
+          type: "object"
+          properties:
+            from:
+              "$ref": "#/components/schemas/Stop"
+            to:
+              "$ref": "#/components/schemas/Stop"
+            price_minor:
+              type: "integer"
+            free_seats:
+              type: "integer"
+          required:
+            - "from"
+            - "to"
+            - "price_minor"
+            - "free_seats"
+        distance_m:
+          anyOf:
+            -
+              type: "integer"
+            -
+              type: "null"
+        duration_s:
+          anyOf:
+            -
+              type: "integer"
+            -
+              type: "null"
+        route_version:
+          anyOf:
+            -
+              type: "string"
+              format: "uuid"
+            -
+              type: "null"
+        starts_at:
+          type: "string"
+          format: "date-time"
+        bookable:
+          type: "boolean"
+        own:
+          type: "boolean"
+        revision:
+          type: "integer"
+        geometry:
+          type: "array"
+          items:
+            "$ref": "#/components/schemas/Coordinates"
+        actions:
+          type: "array"
+          items:
+            type: "string"
+      required:
+        - "id"
+        - "status"
+        - "driver"
+        - "vehicle"
+        - "offered_seats"
+        - "notes"
+        - "stops"
+        - "segment"
+        - "distance_m"
+        - "duration_s"
+        - "route_version"
+        - "starts_at"
+        - "bookable"
+        - "own"
+    BookingPayment:
+      type: object
+      properties:
+        enabled: {type: boolean}
+        status:
+          type: string
+          enum: [direct, creating, pending, paid, canceled, payout_pending, paid_out, payout_failed, refund_pending, refunded, refund_failed, review, settlement_review]
+        test: {type: boolean}
+        can_pay: {type: boolean}
+        can_refresh: {type: boolean}
+        can_retry_payout: {type: boolean}
+        checkout_url: {type: [string, "null"], format: uri}
+        payout_minor: {type: [integer, "null"], minimum: 0}
+      required: [enabled, status, test, can_pay, can_refresh, can_retry_payout, checkout_url, payout_minor]
+    PayoutDetails:
+      type: object
+      properties:
+        wallet_last_four: {type: [string, "null"]}
+        enabled: {type: boolean}
+        test: {type: boolean}
+        platform_fee_bps: {type: [integer, "null"]}
+      required: [wallet_last_four, enabled, test, platform_fee_bps]
+    Booking:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        status:
+          "$ref": "#/components/schemas/BookingStatus"
+        trip:
+          "$ref": "#/components/schemas/Trip"
+        passenger:
+          "$ref": "#/components/schemas/Person"
+        from:
+          "$ref": "#/components/schemas/Stop"
+        to:
+          "$ref": "#/components/schemas/Stop"
+        seats:
+          type: "integer"
+        amount_minor:
+          type: "integer"
+        currency:
+          type: "string"
+          enum:
+            - "RUB"
+        role:
+          type: "string"
+          enum:
+            - "driver"
+            - "passenger"
+        payment:
+          "$ref": "#/components/schemas/BookingPayment"
+        actions:
+          type: "array"
+          items:
+            type: "string"
+        can_message:
+          type: "boolean"
+        can_read_messages:
+          type: "boolean"
+        can_review:
+          type: "boolean"
+        history:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              status:
+                "$ref": "#/components/schemas/BookingStatus"
+              reason:
+                anyOf:
+                  -
+                    type: "string"
+                  -
+                    type: "null"
+              created_at:
+                type: "string"
+                format: "date-time"
+            required:
+              - "status"
+              - "reason"
+              - "created_at"
+        created_at:
+          type: "string"
+          format: "date-time"
+      required:
+        - "id"
+        - "status"
+        - "trip"
+        - "passenger"
+        - "from"
+        - "to"
+        - "seats"
+        - "amount_minor"
+        - "currency"
+        - "role"
+        - "payment"
+        - "actions"
+        - "can_message"
+        - "can_read_messages"
+        - "can_review"
+        - "history"
+        - "created_at"
+    Message:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        author:
+          "$ref": "#/components/schemas/Person"
+        body:
+          type: "string"
+        created_at:
+          type: "string"
+          format: "date-time"
+      required:
+        - "id"
+        - "author"
+        - "body"
+        - "created_at"
+    Review:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        rating:
+          type: "integer"
+        body:
+          type: "string"
+        name:
+          type: "string"
+        created_at:
+          type: "string"
+          format: "date-time"
+      required:
+        - "id"
+        - "rating"
+        - "body"
+        - "name"
+        - "created_at"
+    Notice:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        body:
+          type: "string"
+        booking_id:
+          anyOf:
+            -
+              type: "integer"
+            -
+              type: "null"
+        read_at:
+          anyOf:
+            -
+              type: "string"
+              format: "date-time"
+            -
+              type: "null"
+        created_at:
+          type: "string"
+          format: "date-time"
+      required:
+        - "id"
+        - "body"
+        - "booking_id"
+        - "read_at"
+        - "created_at"
+    Report:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        body:
+          type: "string"
+        status:
+          type: "string"
+        reporter:
+          "$ref": "#/components/schemas/Person"
+        target_type:
+          type: "string"
+        target_id:
+          type: "integer"
+        created_at:
+          type: "string"
+          format: "date-time"
+      required:
+        - "id"
+        - "body"
+        - "status"
+        - "reporter"
+        - "target_type"
+        - "target_id"
+        - "created_at"
+    FuelRate:
+      type: "object"
+      properties:
+        id:
+          type: "integer"
+        fuel_type:
+          type: "string"
+          enum:
+            - "petrol"
+            - "diesel"
+        price_minor:
+          type: "integer"
+        source:
+          type: "string"
+        effective_at:
+          type: "string"
+          format: "date-time"
+      required:
+        - "id"
+        - "fuel_type"
+        - "price_minor"
+        - "source"
+        - "effective_at"
+    Pagination:
+      type: "object"
+      properties:
+        current_page:
+          type: "integer"
+        last_page:
+          type: "integer"
+        total:
+          type: "integer"
+      required:
+        - "current_page"
+        - "last_page"
+        - "total"

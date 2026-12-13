@@ -1,0 +1,21 @@
+x-production-env: &production-env
+  APP_ENV: production
+  APP_URL: ${APP_URL:?Set the public HTTPS address}
+  APP_DEBUG: "false"
+  SESSION_SECURE_COOKIE: "true"
+  MAIL_HOST: ${MAIL_HOST:?Set the production SMTP host}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?Set the verified sender address}
+
+services:
+  api:
+    environment: *production-env
+  queue:
+    environment: *production-env
+  schedule:
+    environment: *production-env
+  gateway:
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set the public domain}
+    ports: !override
+      - "80:80"
+      - "443:443"

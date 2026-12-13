@@ -1,0 +1,16 @@
+.runtime
+**/node_modules
+**/.next
+**/vendor
+**/.env
+**/.env.*
+!**/.env.example
+**/.agents
+**/.claude
+**/test-results
+**/*.log
+infra/geodata
+docs/screenshots
+docs/coursework.docx
+docs/coursework.pdf
+.git
